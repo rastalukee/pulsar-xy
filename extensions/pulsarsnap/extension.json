@@ -1,0 +1,8 @@
+{
+  "id": "pulsarsnap",
+  "name": "Pulsar snapshot",
+  "description": "Double-tap Record to write the Pulsar player's part, from bar 1 with its current settings, as pad notes into the track's pattern.",
+  "note": "Whole bars only, up to 120 notes; then take Pulsar off the track, or the notes play its keys.",
+  "claims": ["record_double_tap"],
+  "actions": ["edit_notes", "notify"]
+}
