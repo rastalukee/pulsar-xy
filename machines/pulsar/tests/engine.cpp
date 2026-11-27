@@ -281,12 +281,12 @@ void mutes_and_holds() {
     r.press(START); r.release(START);
     r.step();                              // the plan's kick has sounded
     r.press(MUTE_BD);                      // a press mutes at once (a recorded note mutes on its step)
-    require(r.s.mutes == 1u << 0 && r.says(" M:BD") && r.first() == 0xffeu);   // the key goes dark, the line names the mute
+    require(r.s.mutes == 1u << 0 && !r.says(" M:") && r.first() == 0xffeu);   // the key goes dark; the line names no mute (1.1.1)
     r.release(MUTE_BD);
     const u32 from = r.at;
     r.steps(960);
     require(r.count(BD, from, from + 960) == 0 && r.count(SD, from, from + 960) == 2);
-    require(r.says(" M:BD"));             // KICK still muted
+    require((r.s.mutes & 1u) && r.first() == 0xffeu);   // KICK still muted
     r.press(MUTE_BD); r.release(MUTE_BD);  // a tap unmutes
     require(r.s.mutes == 0);
     r.press(MUTE_SD);                      // held longer than an eighth: momentary
@@ -707,7 +707,7 @@ void shift_second_voices() {
     // A mute without Shift still mutes the switched group; both marks are read by Shift.
     r.press(MUTE_SD); r.release(MUTE_SD);
     require(r.s.mutes == 1u << 1 && r.s.alt == (1u << 1 | 1u << 4 | 1u << 6));
-    require(r.first() == (0xfffu & ~(1u << 1)) && r.says(" M:SD"));   // without Shift the shades are the mutes
+    require(r.first() == (0xfffu & ~(1u << 1)) && !r.says(" M:"));   // without Shift the shades are the mutes
     r.c.shift = 1;
     require(r.lit() == ((0xfffu & ~(1u << 1)) << bMUTE0 | 1u << 1 | 1u << 4 | 1u << 6 | kRetroLamp));   // Shift: mutes as shades, voices as rings
     r.c.shift = 0;
@@ -751,9 +751,9 @@ void screen() {
     require(p.play() == 1u << bSTART);
     p.steps(60);                              // step 3: between beats START is dark
     p.press(MUTE_SD); p.release(MUTE_SD);     // a tap mutes
-    require(p.play() == 0u && p.says(" M:SD") && p.first() == (0xfffu & ~(1u << 1)));
+    require(p.play() == 0u && !p.says(" M:") && p.first() == (0xfffu & ~(1u << 1)));
     p.steps(130);                             // tick 260: step 5, the next beat
-    require(p.play() == 1u << bSTART && p.says(" M:SD"));
+    require(p.play() == 1u << bSTART && p.first() == (0xfffu & ~(1u << 1)));
     p.press(STOP);
     require(p.pool() == kModernLamp);         // STOP held: its lamp is a pool lamp now (HOUSE: MODERN)
     p.set(Rhythm, 0);
@@ -763,16 +763,16 @@ void screen() {
     p.c.shift = 0;
     p.set(Rhythm, G("HOUSE"));
     p.release(STOP);
-    require(p.play() == 0u && p.says(" M:SD"));   // stopped; SNARE still muted
+    require(p.play() == 0u && p.first() == (0xfffu & ~(1u << 1)));   // stopped; SNARE still muted
     p.press(BREAK);
     require(p.lit() >> bBREAK & 1);
     p.release(BREAK);
     require(!(p.lit() >> bBREAK & 1));
-    // Every group muted: the line still fits, as a count when the names do not.
+    // Every group muted: the line names none of them and keeps its metre.
     p.s.mutes = 0xfff;
-    require(p.fits() && p.says(" M"));
+    require(p.fits() && !p.says(" M:") && p.right().find('/') != std::string::npos);
     p.press(START); p.release(START);
-    require(p.fits() && p.says(" M"));
+    require(p.fits() && !p.says(" M:") && p.right().find('/') != std::string::npos);
 }
 
 // Every rhythm with every VAR choice: bars with fills play valid patterns, the
@@ -815,7 +815,7 @@ void pools_and_variations() {
     x.steps(100);
     x.set(Rhythm, G("REGGAE"));
     x.steps(2);
-    require(x.says(">RETRO REGGAE") && x.fits());
+    require(x.says(">REGGAE") && !x.says("RETRO") && x.fits());
     // The dial's needle: over the first tick for the first rhythm of a pool, the last tick
     // (336 px right) for the last, on the pool's own dot.
     {
@@ -830,13 +830,13 @@ void pools_and_variations() {
         n.set(Rhythm, D::kGenres - 1); d = {}; pulsar::compose(n.s, n.c, d);
         require(d.dx[bNEEDLE_MODERN] == 336);
     }
-    // A long name with muted groups: the mutes keep their room, the metre gives way.
+    // A long name with muted groups: the line names no mutes and keeps the metre.
     {
         Rig m;
         m.set(Rhythm, G("DEEP HOUSE")); m.set(Var, 2);
         m.press(START); m.release(START);
         m.press(MUTE_BD); m.release(MUTE_BD); m.press(MUTE_SD); m.release(MUTE_SD);
-        require(m.says(" M:BD SD") && m.fits());
+        require(m.s.mutes == 3u && !m.says(" M:") && m.right().find('/') != std::string::npos && m.fits());
     }
     // Retro BUILD ends with a crash on the next downbeat, as the README says.
     {

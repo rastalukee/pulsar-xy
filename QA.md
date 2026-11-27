@@ -16,7 +16,10 @@ they can't hear the sound or see the screen. Report a failure with the section, 
 - [ ] The page draws: dial, status line, two rows of round keys with pictograms, lamps. (1.1 draws its own page,
       SDK 1.26; the SDK's own docs say that path had not yet run on a device: report anything odd.)
 - [ ] The status line's two columns: the left starts under the dial's first tick, the right ends under its last;
-      they never overlap, also with a long name (MODERN, a fill's name) and four or more groups muted.
+      they never overlap, also with a long name (MODERN, a fill's name) and a rhythm of the other pool waiting
+      (`HOUSE >REGGAE`). The line names no muted groups: the MUTE keys' shades show them.
+- [ ] A short line stands between the CRASH (D) and END (E) keys, where the OP-XY's case has one; no long line
+      between the PLAY and MUTE halves.
 - [ ] Switch to another track and back, and to another player and back: the page redraws whole (header, needle,
       lamps, line).
 - [ ] Any encoder press switches pages; the header shows RHYTHM VAR FILL ACCENT / GEN RATE DENS HOLD, the bar

@@ -1,5 +1,7 @@
 # Pulsar
 
+Technical reference for the player. For playing it, read the [user manual](../../docs/manual.md).
+
 A note player for a **drum track with a sample kit**. Pulsar counts the stock player clock (240 steps per quarter
 note at the project tempo) and plays the kit's pads itself on every sixteenth (or triplet step). The keys do not
 play pads: they perform the machine (start, stop, fill, break, build, roll, stutter, drop, core, vary) and mute
@@ -82,21 +84,24 @@ voices before recording).
 
 ## Screen
 
-A tuning-dial readout: a scale of every rhythm with the families named and a needle on the chosen one, and a
-status line (`HOUSE GROOVE A 012.3` while playing, rhythm, tempo and metre when stopped). Below it the OP-XY's
-two rows of round keys with a pictogram each. A PLAY key's lamp lights while its function runs; START blinks on
-the beat. A MUTE key's shade shows whether its group plays; with Shift held a ring marks the groups on their
-second voice.
+Pulsar draws its own page (SDK 1.26, "A player's own drawn page"): the SDK's two-page header, a tuning-dial
+readout (a scale of every rhythm, the families named, a needle on the chosen one), a status line in two columns
+(a text slot holds 23 characters) and the OP-XY's two rows of round keys with a pictogram each. A PLAY key's lamp
+lights while its function runs; START blinks on the beat. A MUTE key's shade shows whether its group plays; with
+Shift held a ring marks the groups on their second voice. The [user manual](../../docs/manual.md#the-screen)
+describes every state of the line.
 
 ## Files
 
 | File | Role |
 | --- | --- |
 | `machine.json`, `definition.json` | the player and its eight controls (`"press": "page"`) |
-| `player.cpp` | the engine: clock, bar plan, arrangement, fills, mutations, density, dynamics, keys, screen; publishes its settings and `render()` for pulsarsnap |
+| `player.cpp` | the engine: clock, bar plan, arrangement, fills, mutations, density, dynamics, keys, what the page shows (`compose`); publishes its settings and `render()` for pulsarsnap |
 | `snapshot.hpp` | the interface shared with pulsarsnap |
 | `patterns.hpp` | rhythm data |
-| `artwork.py`, `panel.svg.fragment` | the page artwork (`python artwork.py` regenerates it) |
+| `display.h`, `display.cpp` | the drawn page: header, dots (lamps, needles, rings) and the status line's two columns |
+| `artwork.py`, `panel.svg.fragment`, `art.hpp` | the page artwork and its node positions (`python artwork.py` regenerates both) |
+| `scale.json` | where each rhythm family starts on the dial (written by the pattern generator) |
 | `tests/engine.cpp` | host tests: record model, determinism, RATE alignment, render vs. live |
 
 ## Not yet confirmed on a device

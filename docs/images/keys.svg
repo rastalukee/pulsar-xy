@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 946 330" width="946" height="330" font-family="Helvetica, Arial, sans-serif">
+<rect width="946" height="330" rx="14" fill="#ffffff"/>
+<text x="49" y="34" font-size="20" font-weight="700" fill="#1d1d1f">Pulsar on the OP-XY keyboard</text>
+<text x="49" y="58" font-size="13" fill="#6e6e73">The track's lowest octave performs the rhythm (PLAY), the next one mutes groups of instruments (MUTE).</text>
+<circle cx="70" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="70" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">F</text>
+<text x="70" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">START</text>
+<circle cx="132" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="132" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">G</text>
+<text x="132" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">STOP</text>
+<circle cx="194" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="194" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">A</text>
+<text x="194" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">FILL</text>
+<circle cx="256" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="256" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">B</text>
+<text x="256" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">BUILD</text>
+<circle cx="318" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="318" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">C</text>
+<text x="318" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">CORE</text>
+<circle cx="380" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="380" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">D</text>
+<text x="380" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">CRASH</text>
+<circle cx="442" cy="222" r="21" fill="#ff9500" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="442" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">E</text>
+<text x="442" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">END</text>
+<circle cx="101.0" cy="150" r="21" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="101.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">F#</text>
+<text x="101.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">BREAK</text>
+<circle cx="163.0" cy="150" r="21" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="163.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">G#</text>
+<text x="163.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">DROP</text>
+<circle cx="225.0" cy="150" r="21" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="225.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">A#</text>
+<text x="225.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">ROLL</text>
+<circle cx="349.0" cy="150" r="21" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="349.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">C#</text>
+<text x="349.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">STUT</text>
+<circle cx="411.0" cy="150" r="21" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="411.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">D#</text>
+<text x="411.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">VARY</text>
+<circle cx="504" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="504" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">F</text>
+<text x="504" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">KICK</text>
+<circle cx="566" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="566" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">G</text>
+<text x="566" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">CLAP</text>
+<circle cx="628" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="628" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">A</text>
+<text x="628" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">HAT</text>
+<circle cx="690" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="690" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">B</text>
+<text x="690" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">CYM</text>
+<circle cx="752" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="752" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">C</text>
+<text x="752" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">TOM</text>
+<circle cx="814" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="814" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">D</text>
+<text x="814" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">BELL</text>
+<circle cx="876" cy="222" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="876" y="226" font-size="11" text-anchor="middle" fill="#1d1d1f">E</text>
+<text x="876" y="260" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">PERC</text>
+<circle cx="535.0" cy="150" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="535.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">F#</text>
+<text x="535.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">SNARE</text>
+<circle cx="597.0" cy="150" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="597.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">G#</text>
+<text x="597.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">RIM</text>
+<circle cx="659.0" cy="150" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="659.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">A#</text>
+<text x="659.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">OHAT</text>
+<circle cx="783.0" cy="150" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="783.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">C#</text>
+<text x="783.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">CONGA</text>
+<circle cx="845.0" cy="150" r="21" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1.5"/>
+<text x="845.0" y="154" font-size="11" text-anchor="middle" fill="#1d1d1f">D#</text>
+<text x="845.0" y="120" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1d1d1f">SHAKE</text>
+<line x1="411.0" y1="214" x2="411.0" y2="230" stroke="#6e6e73" stroke-width="2"/>
+<line x1="473.0" y1="88" x2="473.0" y2="262" stroke="#6e6e73" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="256" y="96" font-size="13" font-weight="700" text-anchor="middle" fill="#1d1d1f">PLAY</text>
+<text x="690" y="96" font-size="13" font-weight="700" text-anchor="middle" fill="#1d1d1f">MUTE</text>
+<circle cx="57" cy="296" r="8" fill="#ff9500" stroke="#1d1d1f" stroke-width="1"/>
+<text x="71" y="300" font-size="12" fill="#1d1d1f">tap: acts once</text>
+<circle cx="207" cy="296" r="8" fill="#ffd60a" stroke="#1d1d1f" stroke-width="1"/>
+<text x="221" y="300" font-size="12" fill="#1d1d1f">hold: acts while held</text>
+<circle cx="387" cy="296" r="8" fill="#8e8e93" stroke="#1d1d1f" stroke-width="1"/>
+<text x="401" y="300" font-size="12" fill="#1d1d1f">tap: toggle mute · hold > 1/8: mute while held · Shift+tap: 2nd voice</text>
+</svg>

@@ -208,7 +208,7 @@
 <path transform="matrix(1 0 0 1 448 188)" d="M3.31 -0.68 L7.16 -5.93 L6.14 -6.67 L2.29 -1.42 Z" fill="#000000"/>
 <text transform="matrix(1 0 0 1 443.59 209)" fill="#7D7D7D" font-family="UniversNextPro-Light" font-size="8">pc</text>
 <path id="pulsar_node_34" transform="matrix(1 0 0 1 256 188)" d="M12.3 0 C12.3 6.79 6.79 12.3 0 12.3 C-6.79 12.3 -12.3 6.79 -12.3 0 C-12.3 -6.79 -6.79 -12.3 0 -12.3 C6.79 -12.3 12.3 -6.79 12.3 0 Z M10.7 0 C10.7 -5.91 5.91 -10.7 0 -10.7 C-5.91 -10.7 -10.7 -5.91 -10.7 0 C-10.7 5.91 -5.91 10.7 0 10.7 C5.91 10.7 10.7 5.91 10.7 0 Z" fill="#F0F0F0" stroke="#F0F0F0" stroke-width="0.3"/>
-<path d="M239.25 146 L240.75 146 L240.75 216 L239.25 216 Z" fill="#646464"/>
+<path d="M207.25 187.25 L208.75 187.25 L208.75 203.75 L207.25 203.75 Z" fill="#646464"/>
 <text transform="matrix(1 0 0 1 136.56 151)" fill="#646464" font-family="UniversNextPro-Light" font-size="8">play</text>
 <text transform="matrix(1 0 0 1 358.7 151)" fill="#646464" font-family="UniversNextPro-Light" font-size="8">mute</text>
 <circle id="pulsar_palette_0" cx="640" cy="0" r="1" fill="#F0F0F0" stroke="#F0F0F0" stroke-width="1"/>

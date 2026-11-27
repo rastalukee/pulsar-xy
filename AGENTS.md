@@ -17,4 +17,6 @@ This repository holds Pulsar (`machines/pulsar`, a note player) and its firmware
    `panel.svg.fragment` and `art.hpp`.
 5. Check: `python ../open-xy/sdk.py test --machine machines/pulsar --extension extensions/pulsarsnap`
    (add `--firmware` for the native compile). Keep QA.md current with every change a person would check on a
-   device.
+   device, and docs/manual.md with every change a player would notice. `docs/rhythms.md` and `docs/images/keys.svg`
+   are generated (`python tools/rhythms_doc.py`, `python tools/keys_svg.py`); regenerate them after changing
+   the rhythm data or the keys.

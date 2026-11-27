@@ -1094,29 +1094,6 @@ const char* const kGenNames[6] = {"off", "hum", "15", "30", "60", "100"};
 const char kRoleLetters[] = "mipbu";   // modern VAR in the header: 3m, 8p (main intro peak break build)
 const char* const kGroupCodes[12] = {"BD", "SD", "CP", "RM", "HH", "OH", "CY", "TM", "CG", "BL", "SH", "PC"};
 
-// Muted groups end the line's right column: " M:BD HH" when they fit within `room`
-// characters of `text`, else " M3".
-void put_mutes(const State& s, char* text, char* p, u32 room) {
-    const u32 m = muted(s);
-    if (!m) { *p = 0; return; }
-    u32 count = 0;
-    for (u32 bits = m; bits; bits &= bits - 1) ++count;
-    const u32 used = static_cast<u32>(p - text);
-    if (used + 2 + count * 3 <= room) {   // " M:" + codes + spaces between = 3 * count + 2
-        p = put(p, " M:");
-        bool first = true;
-        for (u32 g = 0; g < 12; ++g) {
-            if (!(m >> g & 1)) continue;
-            if (!first) *p++ = ' ';
-            p = put(p, kGroupCodes[g]);
-            first = false;
-        }
-    } else if (used + 2 + (count > 9 ? 2 : 1) <= room) {   // " M3", " M12"
-        p = put(p, " M");
-        p = put_num(p, count, 1);
-    }
-    *p = 0;
-}
 }
 
 // What Pulsar's page shows (display.cpp draws it): the dots' lamps, their offsets, the
@@ -1165,7 +1142,7 @@ void compose(const State& s, const Controls& c, Page& d) {
     }
     // Lamps are the keys: dots 0..11 fill a lower-octave key while it is held or its
     // function runs; START flashes on the first step of every beat while the rhythm
-    // plays, like a tempo lamp. Mutes are named at the end of the line.
+    // plays, like a tempo lamp. The MUTE keys' shades show the mutes.
     // Dots 24 and 25 are the dial's needles: the band of the pool the RHYTHM encoder
     // stands in carries its needle, Shift or not.
     const u32 knob = choice(c, kRhythm) < D::kGenres ? choice(c, kRhythm) : 0;
@@ -1233,8 +1210,9 @@ void compose(const State& s, const Controls& c, Page& d) {
     // place in it and the name on the left, tempo and metre on the right
     // ("RETRO 07/38 DISCO 1" "120 4/4", "MODERN 01/33 HOUSE" "123 4/4"). Running: name
     // and variation on the left, position and metre on the right ("WALTZ C" "004.2 3/4");
-    // a rhythm waiting for the next bar from the other pool names the pool
-    // ("HOUSE >RETRO REGGAE" "012.3"). Muted groups end the right column.
+    // a rhythm waiting for the next bar from the other pool shows both labels
+    // ("HOUSE >REGGAE" "012.3"; the needle already stands in the other band). The line
+    // names no mutes (1.1.1): the MUTE keys' shades show them, and the names crowded it.
     char* p = d.left;
     if (!s.running) {
         const bool modern = shown >= D::kRetroGenres;
@@ -1249,20 +1227,15 @@ void compose(const State& s, const Controls& c, Page& d) {
         put_n(p, g.name, 10);   // at most 6 + 1 + 5 + 1 + 10 = 23
         char* q = put_num(d.right, g.bpm, 1);
         *q++ = ' ';
-        q = put(q, metre(g));
-        put_mutes(s, d.right, q, kColumn);
+        put(q, metre(g));
         return;
     }
     const bool other_pool = s.pending_genre != kNone
         && (s.pending_genre >= D::kRetroGenres) != (s.genre >= D::kRetroGenres);
     p = other_pool ? put_n(p, g.label, 7) : put_n(p, g.name, 10);
     *p++ = ' ';
-    if (s.pending_genre != kNone) {   // at most 7 + 2 + 6 + 1 + 7 = 23
+    if (s.pending_genre != kNone) {   // at most 10 + 2 + 7
         *p++ = '>';
-        if (other_pool) {
-            p = put(p, kPoolNames[s.pending_genre >= D::kRetroGenres]);
-            *p++ = ' ';
-        }
         put_n(p, genre_of(s.pending_genre).label, 7);
     } else if (s.ending || s.ending_bar) {
         put(p, "END");
@@ -1279,19 +1252,10 @@ void compose(const State& s, const Controls& c, Page& d) {
     char* q = put_num(d.right, (s.bar + 1u) % 1000, 3);
     *q++ = '.';
     q = put_num(q, beat_of(g, s.step).index + 1, 1);
-    // The metre, when it fits beside the mutes: a muted group is shown nowhere else, so
-    // its codes (or at least " M3") keep their room first.
-    u32 groups = 0;
-    for (u32 bits = muted(s); bits; bits &= bits - 1) ++groups;
-    const u32 used = static_cast<u32>(q - d.right);
-    const u32 mute_room = !groups ? 0 : used + 2 + groups * 3 <= kColumn ? 2 + groups * 3 : 4;
-    const char* m = metre(g);
-    u32 m_len = 0;
-    while (m[m_len]) ++m_len;
-    if (!other_pool && used + 1 + m_len + mute_room <= kColumn) {
+    // The metre, unless the other pool's rhythm waits: the left column is long then.
+    if (!other_pool) {
         *q++ = ' ';
-        q = put(q, m);
+        put(q, metre(g));
     }
-    put_mutes(s, d.right, q, kColumn);
 }
 }  // namespace pulsar

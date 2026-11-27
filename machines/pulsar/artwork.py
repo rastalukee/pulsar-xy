@@ -38,7 +38,7 @@ objects (tempo's metronome, tape's cassette: flat filled shapes, no frames aroun
    second voice (pulsar-019: the PLAY lamps, dark under Shift, slide onto the MUTE keys; kick's
    ring is dot 26).
    Pictograms on MUTE keys are ink only: stripes are gaps between ink bands, so they show the
-   key's own shade. Muted groups are named at the end of the status line (` M:BD HH`).
+   key's own shade; the status line names no mutes (1.1.1).
 
 Contract (open-xy docs/api.md, "A player's own drawn page", SDK 1.26; docs/display.md, Artwork):
 Pulsar draws its page as a synth draws its screen. Nodes 0..7 and text slots 0..15 are the SDK's
@@ -81,11 +81,11 @@ SOCKET = G3
 LABEL_SIZE, UPPER_LABEL_Y, LOWER_LABEL_Y = 8, 151, 209
 PILL_SIZE = 9
 # Key captions: short words on the PLAY side, the status line's group codes on the MUTE side
-# (` M:BD HH` names the same groups), so captions stay small and the two halves read apart.
+# (the shift line `2ND BD SD` names the same groups), so captions stay small and the two halves read apart.
 CAPTION = {'break': 'brk', 'build': 'bld', 'crash': 'crsh',
            'kick': 'bd', 'snare': 'sd', 'clap': 'cp', 'rim': 'rm', 'hat': 'hh', 'ohat': 'oh', 'cym': 'cy',
            'tom': 'tm', 'conga': 'cg', 'bell': 'bl', 'shake': 'sh', 'perc': 'pc'}
-DIVIDERS = [(239.25, 146, 1.5, 70)]   # PLAY | MUTE
+DIVIDERS = [(207.25, 187.25, 1.5, 16.5)]   # a short line between CRSH (D) and END (E), as printed on the OP-XY (1.1.1)
 BEZEL = (3, 40, 474, 103, 11)        # x, y, w, h, corner: the radio's frame around the glass
 GLASS = (7, 44, 466, 95, 8)         # the tuning-scale glass
 LINE_Y = 95                          # 18 px status line between the two bands
@@ -443,7 +443,7 @@ for k in range(24):
 # MUTE key 12 + k (player.cpp, kRingShift); kick's ring is its own dot, as START's lamp carries the eye.
 _, kick_x = key_geometry(12)
 path(ring(0, 0, HALO[1], HALO[0]), WHITE, WHITE, 0.3, identity=node_id(RING_KICK, (kick_x, LOWER_Y)), at=(kick_x, LOWER_Y))
-path(' '.join(rect(*r) for r in DIVIDERS), G4)   # a clear line between the PLAY and MUTE halves
+path(' '.join(rect(*r) for r in DIVIDERS), G4)   # the case's line between D and E, under the D# key
 text(X0 + 4 * PITCH, UPPER_LABEL_Y, 'play', LABEL_SIZE, G4)    # in the upper row's E-F gaps
 text(X0 + 11 * PITCH, UPPER_LABEL_Y, 'mute', LABEL_SIZE, G4)
 
