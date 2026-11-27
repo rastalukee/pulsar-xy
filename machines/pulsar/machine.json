@@ -2,5 +2,5 @@
   "schema": 1,
   "kind": "player",
   "description": "Rhythm composer for a drum track: 45 retro rhythms and 33 modern genres with variations, fills, breaks, build-ups and auto-arrangement, performed from the keys.",
-  "sdk": "1.16"
+  "sdk": "1.26"
 }

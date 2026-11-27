@@ -7,12 +7,13 @@ Composition: the face of a 70s/80s preset rhythm box, drawn the way the stock sc
 objects (tempo's metronome, tape's cassette: flat filled shapes, no frames around groups).
 
 1. Readout (pulsar-013, "Dial"): the glass of a radio tuning scale. Two bands of ticks, one per
-   rhythm of each pool: RETRO above the status line, MODERN below it (`pulsar_text`, 18 px; the
-   SDK centres it at x = 240 - len * 11 / 2 and keeps the authored y). The band of the pool the
-   RHYTHM encoder stands in carries the needle, over the tick of the chosen rhythm: dot 24 =
-   RETRO needle, dot 25 = MODERN needle (optional player dots beyond the 24 keys, open-xy#543),
-   drawn at the first tick and moved by Display::dx (whole pixels; ticks sit on whole pixels
-   so the needle meets them). 013-015 borrowed the STOP and CRASH lamps for them. A magic eye on the right closes on every beat: part of dot 0 (START).
+   rhythm of each pool: RETRO above the status line, MODERN below it. The status line (18 px) is
+   two text slots, as a slot holds 23 characters (1.1): the left column starts at the scale's
+   first tick (x 72), the right one ends at its last (x 408; display.cpp measures it). The band
+   of the pool the RHYTHM encoder stands in carries the needle, over the tick of the chosen
+   rhythm: dot 24 = RETRO needle, dot 25 = MODERN needle, drawn at the first tick and moved in
+   whole pixels (ticks sit on whole pixels so the needle meets them). A magic eye on the right
+   closes on every beat: part of dot 0 (START).
 2. Keyboard: 24 light round keys in the device's two rows (upper row with the E-F and B-C gaps),
    position = physical key. Each key carries a pictogram of its function. PLAY pictograms reuse
    the device's own vocabulary where OP-XY has a symbol with the same meaning (the key legends
@@ -39,9 +40,14 @@ objects (tempo's metronome, tape's cassette: flat filled shapes, no frames aroun
    Pictograms on MUTE keys are ink only: stripes are gaps between ink bands, so they show the
    key's own shade. Muted groups are named at the end of the status line (` M:BD HH`).
 
-Contract (open-xy docs/api.md, Note players): dots `pulsar_dot_0..23` are circles or filled
-paths with explicit fill/stroke and transform="matrix(1 0 0 1 x y)"; dot k belongs to key k
-(0 = lowest F). Authored SVG subset: g/rect/circle/ellipse/line/polyline/polygon/path/text,
+Contract (open-xy docs/api.md, "A player's own drawn page", SDK 1.26; docs/display.md, Artwork):
+Pulsar draws its page as a synth draws its screen. Nodes 0..7 and text slots 0..15 are the SDK's
+two-page header block (copied from `sdk.py new --controls 8`; display.cpp calls page_header).
+Dot k (0..23 = key k, 0 = lowest F; 24/25 the needles; 26 kick's Shift ring) is node 8 + k,
+`pulsar_node_<8+k>`: a circle or filled path with explicit fill/stroke and
+transform="matrix(1 0 0 1 x y)", its origin written to art.hpp, which display.cpp places (shown)
+or hides each frame. The line's columns are text slots 16 and 17; palette entry 0 is parked off
+screen (every node keeps its authored paint). Authored SVG subset: g/rect/circle/ellipse/line/polyline/polygon/path/text,
 explicit fill on every leaf, font on every text, numbers with <= 4 decimals, no styles or
 references. Paths use only M/L/C/Z (the stock files never use arc commands). ASCII only; the
 device parser has no text-anchor, so labels are centred from the font's advance widths.
@@ -90,8 +96,13 @@ GRILLE = (37, 92)                    # speaker grille between the band buttons
 # Family names on the scale, like the stations printed on a radio's glass (gen_patterns.py order).
 FAMILY_NAMES = {'retro': ['beat', 'waltz', 'odd', 'swing', 'ballroom', 'latin', 'ska'],
                 'modern': ['house', 'techno', 'breaks', 'club']}
-POOL_DOT = {'retro': 24, 'modern': 25}  # optional dots beyond the keys (open-xy#543)
+POOL_DOT = {'retro': 24, 'modern': 25}  # the needles, dots beyond the 24 keys
 RING_KICK = 26                       # Shift: the ring marking kick's second voice (the others borrow PLAY lamps)
+DOTS = 27
+FIRST_DOT = 8                        # nodes 0..7: the header's bar; dot k = node FIRST_DOT + k
+LEFT_TEXT, RIGHT_TEXT = 16, 17       # text slots 0..15: the header's
+SCALE_LINE_X = (72, 408)             # the line's columns: the left starts, the right ends (display.cpp)
+HOME = {}                            # dot -> its node's authored origin, written to art.hpp
 
 
 def pool_sizes():
@@ -257,7 +268,22 @@ def icon(name):
     }[name]
 
 
-parts = ['<g id="pulsar_panel">', f'<rect x="0" y="38" width="480" height="182" fill="{K}"/>']
+# The SDK's two-page header block (sdk.py new --controls 8): a cover over the stock header, the
+# stepped bar (nodes 0..7) and the bright and grey title and value texts (slots 0..15).
+HEADER_SHADES = ['#000000', '#323232', '#4B4B4B', '#646464', '#7D7D7D', '#969696', '#AFAFAF', '#CDCDCD']
+HEADER_TEXTS = [(5, 10, '#CBCBCB', 10), (125, 10, '#CBCBCB', 10), (245, 10, '#000000', 10), (365, 10, '#000000', 10),
+                (65, 17.4, '#CBCBCB', 20), (185, 17.4, '#CBCBCB', 20), (305, 17.4, '#000000', 20), (425, 17.4, '#000000', 20),
+                (5, 33, '#5A5A5A', 10), (125, 33, '#5A5A5A', 10), (245, 33, '#5A5A5A', 10), (365, 33, '#5A5A5A', 10),
+                (65, 33, '#707070', 13), (185, 33, '#707070', 13), (305, 33, '#707070', 13), (425, 33, '#707070', 13)]
+parts = ['<g id="pulsar_panel">', '<!-- SDK two-page header: keep this block before machine artwork below y=38. -->',
+         '<path d="M0,0 L480,0 L480,38 L0,38 Z" fill="#000000"/>']
+for i, shade in enumerate(HEADER_SHADES):
+    parts.append(f'<path id="pulsar_node_{i}" transform="matrix(1 0 0 1 {60 * i} 0)" d="M0,0 L60,0 L60,20 L0,20 Z" '
+                 f'fill="{shade}" stroke="{shade}" stroke-width="0.5"/>')
+for i, (x, y, fill, size) in enumerate(HEADER_TEXTS):
+    parts.append(f'<text id="pulsar_text_{i}" transform="matrix(1 0 0 1 {x:g} {y:g})" fill="{fill}" '
+                 f'font-family="{FONT}" font-size="{size}px">-</text>')
+parts.append(f'<rect x="0" y="38" width="480" height="182" fill="{K}"/>')
 
 
 def shift(d, dx, dy, k=1):
@@ -274,6 +300,12 @@ def shift(d, dx, dy, k=1):
             out.append(f'{num(pair[0] * k + dx)} {num(pair[1] * k + dy)}')
             pair = []
     return ' '.join(out).replace('M ', 'M').replace('L ', 'L').replace('C ', 'C')
+
+
+def node_id(dot, at):
+    """A dot's node: its id, its origin kept for art.hpp."""
+    HOME[dot] = at
+    return f'pulsar_node_{FIRST_DOT + dot}'
 
 
 def path(d, fill, stroke=None, width=0, identity=None, at=None):
@@ -379,13 +411,14 @@ for name, (y1, y2, head_top) in NEEDLES.items():   # one needle per band, a dot 
     stem = rect(-1, 0, 2, y2 - y1)
     hy = 0 if head_top else y2 - y1
     head = poly([(-4, hy), (4, hy), (0, hy + (6 if head_top else -6))])
-    path(stem + ' ' + head, WHITE, WHITE, 0.5, identity=f'pulsar_dot_{POOL_DOT[name]}', at=(x0, y1))
+    path(stem + ' ' + head, WHITE, WHITE, 0.5, identity=node_id(POOL_DOT[name], (x0, y1)), at=(x0, y1))
 ex, ey, er = EYE
 circle(ex, ey, er + 3, G3)
 circle(ex, ey, er, G2)
 path(eye_ring(100, er - 2, 9), G4)
 circle(ex, ey, 6.5, K)
-text(240 - 6 * 11 / 2, LINE_Y, 'PULSAR', 18, WHITE, 'start', 'pulsar_text')
+text(SCALE_LINE_X[0], LINE_Y, 'PULSAR', 18, WHITE, 'start', f'pulsar_text_{LEFT_TEXT}')
+text(SCALE_LINE_X[1] - 24, LINE_Y, '1.1', 18, WHITE, 'start', f'pulsar_text_{RIGHT_TEXT}')
 
 # 2. Keys with pictograms and captions; 3. lamps: a ring of light around each PLAY key (bound dots).
 for k in range(24):
@@ -398,23 +431,45 @@ for k in range(24):
         halo = ring(0, 0, HALO[1], HALO[0])
         if k == 0:     # START: tempo lamp and the closing eye, one dot
             halo += ' ' + shift(eye_ring(20, EYE[2] - 2, 9), -cx, -cy)
-        path(halo, WHITE, WHITE, 0.3, identity=f'pulsar_dot_{k}', at=(cx, cy))
+        path(halo, WHITE, WHITE, 0.3, identity=node_id(k, (cx, cy)), at=(cx, cy))
         circle(cx, cy, R, G7)
     else:        # MUTE: dark key = second voice; the dot is the light disc of the first voice
         circle(cx, cy, R, G4)
-        circle(cx, cy, R, G7, G7, 0.5, f'pulsar_dot_{k}')
+        circle(cx, cy, R, G7, G7, 0.5, node_id(k, (cx, cy)))
     for item in icon(name):
         path(shift(item[0], 0, 0, ICON_SCALE), K if item[1] == 'ink' else G7, at=(cx, cy))
     text(cx, label_y, CAPTION.get(name, name), LABEL_SIZE, G5)
 # Shift: a ring around a MUTE key = its second voice. PLAY lamps k = 1..11 slide 224 px right onto
 # MUTE key 12 + k (player.cpp, kRingShift); kick's ring is its own dot, as START's lamp carries the eye.
 _, kick_x = key_geometry(12)
-path(ring(0, 0, HALO[1], HALO[0]), WHITE, WHITE, 0.3, identity=f'pulsar_dot_{RING_KICK}', at=(kick_x, LOWER_Y))
+path(ring(0, 0, HALO[1], HALO[0]), WHITE, WHITE, 0.3, identity=node_id(RING_KICK, (kick_x, LOWER_Y)), at=(kick_x, LOWER_Y))
 path(' '.join(rect(*r) for r in DIVIDERS), G4)   # a clear line between the PLAY and MUTE halves
 text(X0 + 4 * PITCH, UPPER_LABEL_Y, 'play', LABEL_SIZE, G4)    # in the upper row's E-F gaps
 text(X0 + 11 * PITCH, UPPER_LABEL_Y, 'mute', LABEL_SIZE, G4)
 
+# Palette entry 0, parked off screen: the frame needs one; every node keeps its authored paint.
+parts.append(f'<circle id="pulsar_palette_0" cx="640" cy="0" r="1" fill="{WHITE}" stroke="{WHITE}" stroke-width="1"/>')
 parts.append('</g>')
 svg = '\n'.join(parts) + '\n'
 Path(__file__).with_name('panel.svg.fragment').write_text(svg, encoding='utf-8', newline='\n')
 print('panel.svg.fragment:', len(parts), 'elements,', len(svg), 'bytes')
+
+# art.hpp: where display.cpp finds the dots' nodes, the line's slots and columns (generated).
+assert sorted(HOME) == list(range(DOTS)), sorted(HOME)
+for dot, (x, y) in HOME.items():
+    assert x == int(x) and y == int(y), (dot, x, y)   # whole pixels: the needle meets the ticks
+hpp = [
+    '// Generated by artwork.py with panel.svg.fragment: do not edit.',
+    '#pragma once',
+    '',
+    'namespace pulsar { namespace art {',
+    f'const opxy::u32 kHeaderNode = 0, kFirstDot = {FIRST_DOT}, kDots = {DOTS};',
+    f'const opxy::u32 kLeftText = {LEFT_TEXT}, kRightText = {RIGHT_TEXT};',
+    f'const opxy::i32 kLineLeft = {SCALE_LINE_X[0]}, kLineRight = {SCALE_LINE_X[1]}, kLineY = {LINE_Y};',
+    "// Each dot's authored origin in whole pixels: 0..23 the keys, 24/25 the needles at the first tick, 26 kick's ring.",
+    'const opxy::i16 dot_x[kDots] = {' + ', '.join(str(int(HOME[d][0])) for d in range(DOTS)) + '};',
+    'const opxy::i16 dot_y[kDots] = {' + ', '.join(str(int(HOME[d][1])) for d in range(DOTS)) + '};',
+    '}}',
+    '']
+Path(__file__).with_name('art.hpp').write_text('\n'.join(hpp), encoding='utf-8', newline='\n')
+print('art.hpp:', DOTS, 'dots')

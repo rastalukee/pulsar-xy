@@ -24,9 +24,10 @@ builder's steps. On the OP-XY, give a drum track a sample kit and choose Pulsar 
 The firmware runs only on an OP-XY in developer mode with the OS version the builder asks for. Read the
 builder's guide first; you can always return to the stock OS.
 
-**SDK requirement.** Pulsar's dial needle and its STOP/CRASH lamps use optional player dots 24..31 and
-`Display::dx`, proposed to the SDK in [etcetc000/open-xy#543](https://github.com/etcetc000/open-xy/pull/543).
-Until that is merged, Pulsar builds only with an SDK that carries it.
+**SDK requirement.** Pulsar 1.1 draws its own page ("A player's own drawn page", SDK 1.26) and needs no SDK
+change; it builds on the SDK's `staging`. The builder at open-xy.com offers it once `main` carries SDK 1.26
+(beta.open-xy.com follows `staging`). Pulsar 1.0 used optional player dots proposed in etcetc000/open-xy#543;
+1.1 replaces them.
 
 ## Build from source
 
@@ -37,9 +38,18 @@ python ../open-xy/sdk.py test --machine machines/pulsar --extension extensions/p
 python ../open-xy/sdk.py test --machine machines/pulsar --extension extensions/pulsarsnap --firmware
 ```
 
-`machines/pulsar/artwork.py` regenerates `panel.svg.fragment`. `patterns.hpp` holds the rhythm data.
+`machines/pulsar/artwork.py` regenerates `panel.svg.fragment` and `art.hpp` (where `display.cpp` finds the
+artwork's nodes). `patterns.hpp` holds the rhythm data.
 
 On-device checks before a release: [QA.md](QA.md).
+
+## Changes
+
+- **1.1.0**: Pulsar draws its own page (SDK 1.26) instead of the SDK's dot page, so it no longer depends on
+  etcetc000/open-xy#543. The page looks the same, except that the status line is two columns (a text slot holds
+  23 characters): name and place on the left from the scale's first tick, tempo or position, metre and mutes on
+  the right, ending at its last tick. The sound, controls and saved projects are unchanged.
+- **1.0.0**: first release.
 
 ## Licence
 

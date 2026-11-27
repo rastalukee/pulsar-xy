@@ -125,9 +125,12 @@ struct Rig {
         for (const Sound& x : sounds) if (x.on && x.pitch == pitch && x.at >= from && x.at < to) ++n;
         return n;
     }
-    std::string text() { Display d = {}; pulsar::display(s, c, d); return d.text; }
-    std::string value(u32 i) { Display d = {}; pulsar::display(s, c, d); return d.values[i]; }
-    u32 lit() { Display d = {}; pulsar::display(s, c, d); return d.lit; }
+    std::string text() { pulsar::Page d = {}; pulsar::compose(s, c, d); return *d.right ? std::string(d.left) + " " + d.right : std::string(d.left); }
+    std::string left() { pulsar::Page d = {}; pulsar::compose(s, c, d); return d.left; }
+    std::string right() { pulsar::Page d = {}; pulsar::compose(s, c, d); return d.right; }
+    bool fits() { pulsar::Page d = {}; pulsar::compose(s, c, d); return std::strlen(d.left) <= 23 && std::strlen(d.right) <= 23; }
+    std::string value(u32 i) { pulsar::Page d = {}; pulsar::compose(s, c, d); return d.values[i]; }
+    u32 lit() { pulsar::Page d = {}; pulsar::compose(s, c, d); return d.lit; }
     u32 play() { return lit() & 0xfffu; }            // PLAY lamps
     u32 pool() { return lit() & kPool; }
     u32 first() { return lit() >> bMUTE0 & 0xfffu; }          // MUTE keys drawn light: the group plays (Shift: first voice)
@@ -685,7 +688,7 @@ void shift_second_voices() {
     r.press(MUTE_CY); r.release(MUTE_CY);
     require(r.text() == "2ND SD HH CY");
     {   // the other groups' rings are PLAY lamps slid seven keys right (pulsar-019)
-        Display d = {}; pulsar::display(r.s, r.c, d);
+        pulsar::Page d = {}; pulsar::compose(r.s, r.c, d);
         require((d.lit & 0xfffu) == (1u << 1 | 1u << 4 | 1u << 6) && !(d.lit >> 26 & 1));
         require(d.dx[1] == 224 && d.dx[4] == 224 && d.dx[6] == 224 && d.dx[2] == 0);
     }
@@ -720,7 +723,7 @@ void shift_second_voices() {
     // The line never overflows with every group switched.
     r.s.alt = 0xfff;
     r.c.shift = 1;
-    require(r.text().size() < 32 && r.text().substr(0, 6) == "2ND BD");
+    require(r.fits() && r.text().substr(0, 6) == "2ND BD");
     r.c.shift = 0;
 }
 
@@ -730,7 +733,7 @@ void screen() {
         for (u32 choice = 0; choice < kChoices[slot]; ++choice) {
             r.set(slot, choice);
             for (u32 i = 0; i < 8; ++i) require(r.value(i).size() >= 1 && r.value(i).size() <= 4);
-            require(r.text().size() < 32);
+            require(r.fits());
         }
     Rig p;
     require(p.value(4) == "off" && p.value(5) == "x1" && p.value(6) == "+0" && p.value(7) == "on");
@@ -767,9 +770,9 @@ void screen() {
     require(!(p.lit() >> bBREAK & 1));
     // Every group muted: the line still fits, as a count when the names do not.
     p.s.mutes = 0xfff;
-    require(p.text().size() < 32 && p.says(" M"));
+    require(p.fits() && p.says(" M"));
     p.press(START); p.release(START);
-    require(p.text().size() < 32 && p.says(" M"));
+    require(p.fits() && p.says(" M"));
 }
 
 // Every rhythm with every VAR choice: bars with fills play valid patterns, the
@@ -783,13 +786,13 @@ void pools_and_variations() {
             r.set(Rhythm, genre); r.set(Var, v); r.set(Fill, 1); r.set(Gen, 2);
             require(r.value(0) == g.code && r.value(1).size() >= 1 && r.value(1).size() <= 4);
             const std::string stopped = r.text();
-            require(stopped.size() < 32 && stopped.find(genre < D::kRetroGenres ? "RETRO " : "MODERN ") == 0);
+            require(r.fits() && stopped.find(genre < D::kRetroGenres ? "RETRO " : "MODERN ") == 0);
             const std::string m = std::string(" ") + D::metres[g.metre].name;
             require(stopped.size() >= m.size() && stopped.compare(stopped.size() - m.size(), m.size(), m) == 0);
             if (g.mode == D::kRetro && v < g.vars) require(r.value(1) == std::string(1, "ABCDEFGH"[v]));
             r.press(START); r.release(START);
             for (u32 bar = 0; bar < 6; ++bar) {
-                require(r.s.vi < g.vars && r.s.pattern < D::kPatterns && r.text().size() < 32);
+                require(r.s.vi < g.vars && r.s.pattern < D::kPatterns && r.fits());
                 r.steps(D::metres[g.metre].tps * g.spb);
             }
         }
@@ -812,19 +815,19 @@ void pools_and_variations() {
     x.steps(100);
     x.set(Rhythm, G("REGGAE"));
     x.steps(2);
-    require(x.says(">RETRO REGGAE") && x.text().size() < 32);
+    require(x.says(">RETRO REGGAE") && x.fits());
     // The dial's needle: over the first tick for the first rhythm of a pool, the last tick
     // (336 px right) for the last, on the pool's own dot.
     {
         Rig n;
-        Display d = {};
-        n.set(Rhythm, 0); d = {}; pulsar::display(n.s, n.c, d);
+        pulsar::Page d = {};
+        n.set(Rhythm, 0); d = {}; pulsar::compose(n.s, n.c, d);
         require(d.dx[bNEEDLE_RETRO] == 0 && (d.lit & kPool) == kRetroLamp);
-        n.set(Rhythm, D::kRetroGenres - 1); d = {}; pulsar::display(n.s, n.c, d);
+        n.set(Rhythm, D::kRetroGenres - 1); d = {}; pulsar::compose(n.s, n.c, d);
         require(d.dx[bNEEDLE_RETRO] == 336);
-        n.set(Rhythm, D::kRetroGenres); d = {}; pulsar::display(n.s, n.c, d);
+        n.set(Rhythm, D::kRetroGenres); d = {}; pulsar::compose(n.s, n.c, d);
         require(d.dx[bNEEDLE_MODERN] == 0 && (d.lit & kPool) == kModernLamp);
-        n.set(Rhythm, D::kGenres - 1); d = {}; pulsar::display(n.s, n.c, d);
+        n.set(Rhythm, D::kGenres - 1); d = {}; pulsar::compose(n.s, n.c, d);
         require(d.dx[bNEEDLE_MODERN] == 336);
     }
     // A long name with muted groups: the mutes keep their room, the metre gives way.
@@ -833,7 +836,7 @@ void pools_and_variations() {
         m.set(Rhythm, G("DEEP HOUSE")); m.set(Var, 2);
         m.press(START); m.release(START);
         m.press(MUTE_BD); m.release(MUTE_BD); m.press(MUTE_SD); m.release(MUTE_SD);
-        require(m.says(" M:BD SD") && m.text().size() < 32);
+        require(m.says(" M:BD SD") && m.fits());
     }
     // Retro BUILD ends with a crash on the next downbeat, as the README says.
     {

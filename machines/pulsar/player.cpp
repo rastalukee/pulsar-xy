@@ -57,7 +57,6 @@ using opxy::u16;
 using opxy::u32;
 using opxy::i32;
 using opxy::player::Controls;
-using opxy::player::Display;
 using opxy::player::Plan;
 using opxy::player::Tone;
 using opxy::player::Update;
@@ -1095,14 +1094,15 @@ const char* const kGenNames[6] = {"off", "hum", "15", "30", "60", "100"};
 const char kRoleLetters[] = "mipbu";   // modern VAR in the header: 3m, 8p (main intro peak break build)
 const char* const kGroupCodes[12] = {"BD", "SD", "CP", "RM", "HH", "OH", "CY", "TM", "CG", "BL", "SH", "PC"};
 
-// Muted groups end the line: " M:BD HH" when they fit, else " M3".
-void put_mutes(const State& s, char* text, char* p) {
+// Muted groups end the line's right column: " M:BD HH" when they fit within `room`
+// characters of `text`, else " M3".
+void put_mutes(const State& s, char* text, char* p, u32 room) {
     const u32 m = muted(s);
     if (!m) { *p = 0; return; }
     u32 count = 0;
     for (u32 bits = m; bits; bits &= bits - 1) ++count;
     const u32 used = static_cast<u32>(p - text);
-    if (used + 2 + count * 3 <= 31) {   // " M:" + codes + spaces between = 3 * count + 2
+    if (used + 2 + count * 3 <= room) {   // " M:" + codes + spaces between = 3 * count + 2
         p = put(p, " M:");
         bool first = true;
         for (u32 g = 0; g < 12; ++g) {
@@ -1111,7 +1111,7 @@ void put_mutes(const State& s, char* text, char* p) {
             p = put(p, kGroupCodes[g]);
             first = false;
         }
-    } else if (used + 2 + (count > 9 ? 2 : 1) <= 31) {   // " M3", " M12"
+    } else if (used + 2 + (count > 9 ? 2 : 1) <= room) {   // " M3", " M12"
         p = put(p, " M");
         p = put_num(p, count, 1);
     }
@@ -1119,7 +1119,18 @@ void put_mutes(const State& s, char* text, char* p) {
 }
 }
 
-void display(const State& s, const Controls& c, Display& d) {
+// What Pulsar's page shows (display.cpp draws it): the dots' lamps, their offsets, the
+// status line's two columns and the eight header values. Built from State and Controls
+// alone, so the engine test reads it without a renderer.
+struct Page {
+    u32 lit;                    // bit k: dot k shown (0..23 the keys, 24/25 the needles, 26 kick's ring)
+    opxy::i16 dx[27];           // a shown dot's offset to the right of its authored place, whole pixels
+    char left[24], right[24];   // the line's columns: a text slot holds 23 characters
+    char values[8][8];          // the two-page header's values, four characters at 20 px
+};
+const u32 kColumn = sizeof(Page::left) - 1;
+
+void compose(const State& s, const Controls& c, Page& d) {
     const u32 shown = s.running ? s.genre : choice(c, kRhythm);
     const D::Genre& g = genre_of(shown);
     const u32 var_choice = choice(c, kVar);
@@ -1155,9 +1166,8 @@ void display(const State& s, const Controls& c, Display& d) {
     // Lamps are the keys: dots 0..11 fill a lower-octave key while it is held or its
     // function runs; START flashes on the first step of every beat while the rhythm
     // plays, like a tempo lamp. Mutes are named at the end of the line.
-    // Dots 24 and 25 are the dial's needles (optional player dots, open-xy#543): the band of the pool the
-    // RHYTHM encoder stands in, RETRO or MODERN, lights whole, Shift or not. They were the
-    // STOP and CRASH lamps, which only lit under the finger.
+    // Dots 24 and 25 are the dial's needles: the band of the pool the RHYTHM encoder
+    // stands in carries its needle, Shift or not.
     const u32 knob = choice(c, kRhythm) < D::kGenres ? choice(c, kRhythm) : 0;
     const bool knob_modern = knob >= D::kRetroGenres;
     const u32 kNeedleRetro = 24, kNeedleModern = 25;
@@ -1200,26 +1210,32 @@ void display(const State& s, const Controls& c, Display& d) {
             d.dx[m] = kRingShift;
         }
         d.lit = rings | (~muted(s) & 0xfffu) << kKeyMute0 | pool;
-        char* p = put(d.text, "2ND");
+        // "2ND" and the groups with their second voice, the left column first.
+        char* p = put(d.left, "2ND");
+        char* q = d.right;
         bool any = false;
         for (u32 m = 0; m < 12; ++m) {
-            if (!(s.alt >> m & 1) || static_cast<u32>(p - d.text) + 3 > sizeof d.text - 1) continue;
-            *p++ = ' ';
-            p = put(p, kGroupCodes[m]);
+            if (!(s.alt >> m & 1)) continue;
             any = true;
+            if (static_cast<u32>(p - d.left) + 3 <= kColumn) {
+                *p++ = ' ';
+                p = put(p, kGroupCodes[m]);
+            } else if (static_cast<u32>(q - d.right) + 3 <= kColumn) {
+                if (q != d.right) *q++ = ' ';
+                q = put(q, kGroupCodes[m]);
+            }
         }
         if (!any) put(p, " -");
         return;
     }
     d.lit = lit | (~muted(s) & 0xfffu) << kKeyMute0 | pool;
-    // The line. Stopped: the pool, the place in it, name, tempo and metre
-    // ("RETRO 07/38 DISCO 1 120 4/4", "MODERN 01/33 HOUSE 123 4/4"). Running: name,
-    // variation, position and metre ("WALTZ C 004.2 3/4"); a rhythm waiting for the next bar from the other pool
-    // names the pool ("HOUSE >RETRO REGGAE 012.3").
-    // Built in a roomy buffer and cut to the display's 31 characters at the end, so no
-    // combination of name, tempo, metre and mutes can write past Display::text.
-    char line[64];
-    char* p = line;
+    // The line, two columns (a text slot holds 23 characters). Stopped: the pool, the
+    // place in it and the name on the left, tempo and metre on the right
+    // ("RETRO 07/38 DISCO 1" "120 4/4", "MODERN 01/33 HOUSE" "123 4/4"). Running: name
+    // and variation on the left, position and metre on the right ("WALTZ C" "004.2 3/4");
+    // a rhythm waiting for the next bar from the other pool names the pool
+    // ("HOUSE >RETRO REGGAE" "012.3"). Muted groups end the right column.
+    char* p = d.left;
     if (!s.running) {
         const bool modern = shown >= D::kRetroGenres;
         const u32 at = modern ? shown - D::kRetroGenres : shown;
@@ -1230,55 +1246,52 @@ void display(const State& s, const Controls& c, Display& d) {
         *p++ = '/';
         p = put_num(p, total, 2);
         *p++ = ' ';
-        p = put_n(p, g.name, 10);
-        *p++ = ' ';
-        p = put_num(p, g.bpm, 1);
-        *p++ = ' ';
-        p = put(p, metre(g));
-        put_mutes(s, line, p);
-        put_n(d.text, line, sizeof d.text - 1);
+        put_n(p, g.name, 10);   // at most 6 + 1 + 5 + 1 + 10 = 23
+        char* q = put_num(d.right, g.bpm, 1);
+        *q++ = ' ';
+        q = put(q, metre(g));
+        put_mutes(s, d.right, q, kColumn);
         return;
     }
     const bool other_pool = s.pending_genre != kNone
         && (s.pending_genre >= D::kRetroGenres) != (s.genre >= D::kRetroGenres);
     p = other_pool ? put_n(p, g.label, 7) : put_n(p, g.name, 10);
     *p++ = ' ';
-    if (s.pending_genre != kNone) {
+    if (s.pending_genre != kNone) {   // at most 7 + 2 + 6 + 1 + 7 = 23
         *p++ = '>';
         if (other_pool) {
             p = put(p, kPoolNames[s.pending_genre >= D::kRetroGenres]);
             *p++ = ' ';
         }
-        p = put_n(p, genre_of(s.pending_genre).label, 7);
+        put_n(p, genre_of(s.pending_genre).label, 7);
     } else if (s.ending || s.ending_bar) {
-        p = put(p, "END");
+        put(p, "END");
     } else if (s.build_bars) {
-        p = put(p, "BUILD");
-    } else if (s.fill_active) {
-        p = put_n(p, s.pattern < D::kPatterns ? D::names[D::patterns[s.pattern].name] : "FILL", 8);
+        put(p, "BUILD");
+    } else if (s.fill_active) {   // at most 10 + 1 + 8
+        put_n(p, s.pattern < D::kPatterns ? D::names[D::patterns[s.pattern].name] : "FILL", 8);
     } else if (g.mode == D::kRetro) {
         *p++ = kVarLetters[s.vi < 8 ? s.vi : 0];
+        *p = 0;
     } else {
-        p = put_n(p, D::names[variation(g, s.vi).name], 8);
+        put_n(p, D::names[variation(g, s.vi).name], 8);
     }
-    *p++ = ' ';
-    p = put_num(p, (s.bar + 1u) % 1000, 3);
-    *p++ = '.';
-    p = put_num(p, beat_of(g, s.step).index + 1, 1);
+    char* q = put_num(d.right, (s.bar + 1u) % 1000, 3);
+    *q++ = '.';
+    q = put_num(q, beat_of(g, s.step).index + 1, 1);
     // The metre, when it fits beside the mutes: a muted group is shown nowhere else, so
     // its codes (or at least " M3") keep their room first.
     u32 groups = 0;
     for (u32 bits = muted(s); bits; bits &= bits - 1) ++groups;
-    const u32 used = static_cast<u32>(p - line);
-    const u32 mute_room = !groups ? 0 : used + 2 + groups * 3 <= 31 ? 2 + groups * 3 : 4;
+    const u32 used = static_cast<u32>(q - d.right);
+    const u32 mute_room = !groups ? 0 : used + 2 + groups * 3 <= kColumn ? 2 + groups * 3 : 4;
     const char* m = metre(g);
     u32 m_len = 0;
     while (m[m_len]) ++m_len;
-    if (!other_pool && used + 1 + m_len + mute_room <= 31) {
-        *p++ = ' ';
-        p = put(p, m);
+    if (!other_pool && used + 1 + m_len + mute_room <= kColumn) {
+        *q++ = ' ';
+        q = put(q, m);
     }
-    put_mutes(s, line, p);
-    put_n(d.text, line, sizeof d.text - 1);
+    put_mutes(s, d.right, q, kColumn);
 }
 }  // namespace pulsar

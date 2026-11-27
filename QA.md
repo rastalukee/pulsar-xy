@@ -13,8 +13,14 @@ they can't hear the sound or see the screen. Report a failure with the section, 
 
 ## Page and controls
 
-- [ ] The page draws: dial, status line, two rows of round keys with pictograms, lamps.
-- [ ] Any encoder press switches pages; the header shows RHYTHM VAR FILL ACCENT / GEN RATE DENS HOLD.
+- [ ] The page draws: dial, status line, two rows of round keys with pictograms, lamps. (1.1 draws its own page,
+      SDK 1.26; the SDK's own docs say that path had not yet run on a device: report anything odd.)
+- [ ] The status line's two columns: the left starts under the dial's first tick, the right ends under its last;
+      they never overlap, also with a long name (MODERN, a fill's name) and four or more groups muted.
+- [ ] Switch to another track and back, and to another player and back: the page redraws whole (header, needle,
+      lamps, line).
+- [ ] Any encoder press switches pages; the header shows RHYTHM VAR FILL ACCENT / GEN RATE DENS HOLD, the bar
+      slides to the page shown.
 - [ ] Each encoder steps one choice per detent on both pages; values fit the header.
 - [ ] RHYTHM moves the needle along the dial; while playing a new rhythm starts with the next bar.
 

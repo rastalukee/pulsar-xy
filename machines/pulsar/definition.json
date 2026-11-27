@@ -461,5 +461,15 @@
     }
   ],
   "presets": {},
-  "resources": {}
+  "resources": {
+    "display": {
+      "stateBytes": 20,
+      "stateAlignment": 4,
+      "paths": 0,
+      "points": 0,
+      "nodes": 35,
+      "texts": 18,
+      "palette": 1
+    }
+  }
 }

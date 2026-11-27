@@ -6,8 +6,7 @@ on:
 permissions:
   contents: read
 env:
-  # Pulsar needs etcetc000/open-xy#543 (player dots 24..31, Display::dx); until it is merged
-  # these checks fail on staging. Pin a compatible SDK commit for a release.
+  # Pulsar 1.1 draws its own page (SDK 1.26), on staging; main still carries SDK 1.16.
   OPEN_XY_REF: staging
 jobs:
   machine:
