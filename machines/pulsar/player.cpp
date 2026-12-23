@@ -46,8 +46,9 @@
 // RATE, so a RATE change mid-bar keeps Pulsar's bar lines on the project's.
 // The player also publishes its settings (snapshot.hpp) for the pulsarsnap
 // extension, which renders the part into the pattern with render() below.
-#include <opxy/player.hpp>
-#include <opxy/divide.hpp>
+#include <opxy_generated/pulsar/parameters.hpp>
+#include <opxy/player/Player.hpp>
+#include <opxy/math/Divide.hpp>
 #include "patterns.hpp"
 #include "snapshot.hpp"
 
@@ -80,7 +81,16 @@ const u32 kGenreSwing = 0;       // 1: delay odd 16ths by the genre's own swing 
 // (pulsar-010; earlier builds had them the other way round).
 enum Key { kKeyStart = 0, kKeyBreak = 1, kKeyStop = 2, kKeyDrop = 3, kKeyFill = 4, kKeyRoll = 5, kKeyBuild = 6,
            kKeyCore = 7, kKeyStutter = 8, kKeyCrash = 9, kKeyVary = 10, kKeyEnd = 11, kKeyMute0 = 12 };
-enum Slot { kRhythm, kVar, kFill, kAccent, kGen, kRate, kDens, kHold };
+enum Slot {
+    kRhythm = static_cast<unsigned>(params::Id::Rhythm),
+    kVar = static_cast<unsigned>(params::Id::Var),
+    kFill = static_cast<unsigned>(params::Id::Fill),
+    kAccent = static_cast<unsigned>(params::Id::Accent),
+    kGen = static_cast<unsigned>(params::Id::Gen),
+    kRate = static_cast<unsigned>(params::Id::Rate),
+    kDens = static_cast<unsigned>(params::Id::Dens),
+    kHold = static_cast<unsigned>(params::Id::Hold)
+};
 const u32 kChoices[8] = {D::kGenres, D::kMaxVars + 1, 5, 5, 6, 3, 255, 2};   // DENS: an endless knob, read as detents
 const u32 kVarAuto = D::kMaxVars;   // VAR: 1..12, auto
 enum Group { kGroupBD = 0, kGroupSD = 1, kGroupCP = 2, kGroupCH = 4 };
@@ -981,7 +991,7 @@ bool press(State& s, const Controls& c, u32 note, u32 velocity, Plan& plan) {
     case kKeyVary: s.vary_held = 1; break;
     default: {
         const u32 m = static_cast<u32>(key) - kKeyMute0;
-        if (c.shift) {   // Shift: the group's second voice; no mute, no hold rule, no density target
+        if (c.isShiftHeld()) {   // Shift: the group's second voice; no mute, no hold rule, no density target
             s.alt ^= static_cast<u16>(1u << m);
             s.mute_down[m] = 0;
             s.mute_edit &= static_cast<u16>(~(1u << m));
@@ -1039,7 +1049,7 @@ bool update(State& s, const Controls& c, Update& out) {
         s.out_ready = 0;
         if (s.running) {
             out.root = s.root;
-            out.mode = opxy::player::Replace;
+            out.mode = opxy::player::UpdateMode::Replace;
             out.plan.count = 0;
             stop(s);
             s.drain_pos = static_cast<u8>((s.drain_pos + 1) & 7);
@@ -1048,7 +1058,7 @@ bool update(State& s, const Controls& c, Update& out) {
     }
     if (s.release_old) {
         out.root = static_cast<u32>(s.release_old - 1);
-        out.mode = opxy::player::Replace;
+        out.mode = opxy::player::UpdateMode::Replace;
         out.plan.count = 0;
         s.release_old = 0;
         s.drain_pos = static_cast<u8>((s.drain_pos + 1) & 7);
@@ -1057,7 +1067,7 @@ bool update(State& s, const Controls& c, Update& out) {
     if (s.out_ready) {
         s.out_ready = 0;
         out.root = s.root;
-        out.mode = opxy::player::Replace;
+        out.mode = opxy::player::UpdateMode::Replace;
         out.plan = s.out;
         s.drain_pos = static_cast<u8>((s.drain_pos + 1) & 7);
         return true;
@@ -1176,7 +1186,7 @@ void compose(const State& s, const Controls& c, Page& d) {
     // is the lamp of the PLAY key in the same row seven keys to the left, slid right by
     // kRingShift: PLAY lamps are dark under Shift. Kick's ring is its own dot (26), as
     // START's lamp also carries the magic eye. The line lists the second voices.
-    if (c.shift) {
+    if (c.isShiftHeld()) {
         const u32 kRingKick = 26;
         const opxy::i16 kRingShift = 7 * 32;   // artwork.py: seven lower-row keys of 32 px
         u32 rings = 0;

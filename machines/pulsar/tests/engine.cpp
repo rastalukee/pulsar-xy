@@ -13,6 +13,12 @@ using namespace opxy;
 using namespace opxy::player;
 namespace D = pulsar::data;
 namespace {
+// Feed the same modifier word as the SDK preview adapter.
+void set_shift(opxy::player::Controls& controls, opxy::u32 word) {
+    static_assert(sizeof(controls.shift) == sizeof(word));
+    std::memcpy(&controls.shift, &word, sizeof(word));
+}
+
 enum Slot { Rhythm, Var, Fill, Accent, Gen, Rate, Dens, Hold };
 const u32 kChoices[8] = {D::kGenres, D::kMaxVars + 1, 5, 5, 6, 3, 255, 2};
 const u32 kAuto = D::kMaxVars;   // VAR auto
@@ -82,7 +88,7 @@ struct Rig {
         for (u32 i = 0; i < 8 && pulsar::update(s, c, u); ++i) {
             ++updates;
             log.push_back(u);
-            store(u.root, u.plan, true, u.mode == Add);
+            store(u.root, u.plan, true, u.mode == opxy::player::UpdateMode::Add);
         }
     }
     bool press(u32 note, u32 velocity = 100) {
@@ -183,7 +189,7 @@ void clock_and_drains() {
     require(r.ons(BD) == std::vector<u32>{0, 480, 600, 960});
     require(r.ons(CH) == std::vector<u32>{0, 120, 240, 360, 480, 600, 720, 840, 960});
     require(r.live() == 1 && r.empties == 0);
-    for (const Update& u : r.log) require(u.plan.count >= 1 && u.plan.count <= 8 && u.mode == Replace && u.root == START);
+    for (const Update& u : r.log) require(u.plan.count >= 1 && u.plan.count <= 8 && u.mode == opxy::player::UpdateMode::Replace && u.root == START);
 }
 
 void hold_and_stop() {
@@ -474,7 +480,7 @@ void publication() {
     require(p.version == v);                     // stopped, nothing changed
     r.press(MUTE_SD); r.release(MUTE_SD);
     require(p.version != v && p.mutes == 1u << 1 && !(p.version & 1));
-    r.c.shift = 1; r.press(MUTE_BD); r.release(MUTE_BD); r.c.shift = 0;
+    set_shift(r.c, 1); r.press(MUTE_BD); r.release(MUTE_BD); set_shift(r.c, 0);
     require(p.alt == 1u << 0 && p.mutes == 1u << 1);   // second voices publish too
     r.set(Accent, 1); r.steps(1);
     require(p.value[3] == r.c.value[3]);
@@ -661,28 +667,28 @@ void shift_second_voices() {
     r.steps(960);
     const u32 kicks = r.count(BD, 0, 960), snares = r.count(SD, 0, 960);
     require(kicks > 0 && snares > 0 && r.count(BD2, 0, 960) == 0);
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     r.press(MUTE_BD); r.release(MUTE_BD);
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     require(r.s.alt == 1u << 0 && r.s.mutes == 0);
     require(r.first() == 0xfffu && !r.says(" M:"));        // KICK not muted: light without Shift
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     // Shift held: the shades still show on/off, kick's second voice is its ring (dot 26), PLAY lamps dark.
     require(r.lit() == (0xfffu << bMUTE0 | 1u << 26 | kRetroLamp) && r.text() == "2ND BD");
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     r.steps(960);
     require(r.count(BD, 960, 1920) == 0 && r.count(BD2, 960, 1920) == kicks);
     require(r.count(SD, 960, 1920) == snares);              // the other groups play as before
     // A long Shift hold is no momentary toggle: the press switches, the release does nothing.
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     r.press(MUTE_BD);
     r.steps(200);
     require(r.s.alt == 0);
     r.release(MUTE_BD);
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     require(r.s.alt == 0 && r.s.mutes == 0);
     // SNARE, HAT and CYM: the pattern, the CRASH key and the crash after BREAK follow.
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     r.press(MUTE_SD); r.release(MUTE_SD);
     r.press(MUTE_CH); r.release(MUTE_CH);
     r.press(MUTE_CY); r.release(MUTE_CY);
@@ -692,7 +698,7 @@ void shift_second_voices() {
         require((d.lit & 0xfffu) == (1u << 1 | 1u << 4 | 1u << 6) && !(d.lit >> 26 & 1));
         require(d.dx[1] == 224 && d.dx[4] == 224 && d.dx[6] == 224 && d.dx[2] == 0);
     }
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     const u32 from = r.at;
     r.steps(960);
     require(r.count(SD, from, from + 960) == 0 && r.count(SD2, from, from + 960) == snares);
@@ -708,23 +714,23 @@ void shift_second_voices() {
     r.press(MUTE_SD); r.release(MUTE_SD);
     require(r.s.mutes == 1u << 1 && r.s.alt == (1u << 1 | 1u << 4 | 1u << 6));
     require(r.first() == (0xfffu & ~(1u << 1)) && !r.says(" M:"));   // without Shift the shades are the mutes
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     require(r.lit() == ((0xfffu & ~(1u << 1)) << bMUTE0 | 1u << 1 | 1u << 4 | 1u << 6 | kRetroLamp));   // Shift: mutes as shades, voices as rings
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     // Stop and reset keep the choice, like a mute.
     r.press(STOP); r.release(STOP);
     pulsar::reset(r.s);
     require(r.s.alt == (1u << 1 | 1u << 4 | 1u << 6) && r.s.mutes == 1u << 1);
     // Shift on a PLAY key changes nothing: START still starts.
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     r.press(START); r.release(START);
-    r.c.shift = 0;
+    set_shift(r.c, 0);
     require(r.s.running);
     // The line never overflows with every group switched.
     r.s.alt = 0xfff;
-    r.c.shift = 1;
+    set_shift(r.c, 1);
     require(r.fits() && r.text().substr(0, 6) == "2ND BD");
-    r.c.shift = 0;
+    set_shift(r.c, 0);
 }
 
 void screen() {
@@ -758,9 +764,9 @@ void screen() {
     require(p.pool() == kModernLamp);         // STOP held: its lamp is a pool lamp now (HOUSE: MODERN)
     p.set(Rhythm, 0);
     require(p.pool() == kRetroLamp);          // the encoder in RETRO: the other band
-    p.c.shift = 1;
+    set_shift(p.c, 1);
     require(p.pool() == kRetroLamp);          // Shift keeps the pool lamp
-    p.c.shift = 0;
+    set_shift(p.c, 0);
     p.set(Rhythm, G("HOUSE"));
     p.release(STOP);
     require(p.play() == 0u && p.first() == (0xfffu & ~(1u << 1)));   // stopped; SNARE still muted

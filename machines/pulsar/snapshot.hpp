@@ -6,7 +6,7 @@
 // symbols have external linkage and player.cpp defines them. A host test of the
 // extension includes player.cpp to get them.
 #pragma once
-#include <opxy/types.hpp>
+#include <opxy/core/Types.hpp>
 
 namespace pulsar {
 

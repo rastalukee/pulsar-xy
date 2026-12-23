@@ -38,7 +38,7 @@ opxy::i32 width_tenths(const char* text) {
 }  // namespace
 
 inline void display(DisplayState& display, const State& state, const opxy::player::Controls& controls,
-                    const opxy::draw::Input& input, Frame& frame) {
+                    const opxy::PlayerScreenInput& input, Frame& frame) {
     using namespace opxy::draw;
     Page page = {};
     compose(state, controls, page);
@@ -47,7 +47,7 @@ inline void display(DisplayState& display, const State& state, const opxy::playe
     page_header(display.header, input, frame, titles, page.values, art::kHeaderNode);
     for (opxy::u32 k = 0; k < art::kDots; ++k) {
         if (page.lit >> k & 1)
-            place(frame, art::kFirstDot + k, (art::dot_x[k] + page.dx[k]) * unit, art::dot_y[k] * unit, unit, 0, keep);
+            place(frame, art::kFirstDot + k, (art::dot_x[k] + page.dx[k]) * unit, art::dot_y[k] * unit, unit, 0, Paint::keep);
         else
             hide(frame, art::kFirstDot + k);
     }
